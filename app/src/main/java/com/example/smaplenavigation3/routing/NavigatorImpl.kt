@@ -1,8 +1,5 @@
 package com.example.smaplenavigation3.routing
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 
 class NavigatorImpl(

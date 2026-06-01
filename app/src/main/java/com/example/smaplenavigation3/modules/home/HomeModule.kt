@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
-import com.example.smaplenavigation3.modules.auth.AuthScreen
 import com.example.smaplenavigation3.routing.AuthDestination
 import com.example.smaplenavigation3.routing.EntryProviderInstaller
 import com.example.smaplenavigation3.routing.HomeDestination
@@ -44,17 +43,6 @@ class HomeModule {
         entry<HomeDestination> {
             HomeScreen(
                 navigator = navigator,
-            )
-        }
-
-        entry<AuthDestination> {
-            AuthScreen(
-                onSignedIn = {
-                    navigator.goBack()
-                    it.intended?.let { intended ->
-                        navigator.goTo(intended)
-                    }
-                },
             )
         }
     }
