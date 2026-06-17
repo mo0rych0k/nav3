@@ -4,80 +4,99 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smaplenavigation3.BuildConfig
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-
-abstract class BaseViewModel
-<State : Reducer.ViewState, Intent : Reducer.ViewIntent, Event : Reducer.ViewEvent>(
-    initialState: State,
-    private val reducer: Reducer<State, Intent, Event>
+/**
+ * Base class for all ViewModels in the MVI architecture.
+ *
+ * @param S The type of the [ViewState].
+ * @param I The type of the [ViewIntent].
+ * @param E The type of the [ViewEffect].
+ * @param A The type of the [InternalAction].
+ */
+abstract class BaseViewModel<S : ViewState, I : ViewIntent, E : ViewEffect, A : InternalAction>(
+        initialState: S
 ) : ViewModel() {
 
-    private val _state: MutableStateFlow<State> = MutableStateFlow(initialState)
+    private val _viewState = MutableStateFlow(initialState)
 
-    val state: StateFlow<State> = _state
-        .onStart {
-            viewModelScope.launch {
-                initialDataLoad()
-            }
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000L),
-            initialValue = initialState
-        )
+    /** The current state of the UI. */
+    val viewState: StateFlow<S> = _viewState
 
-    private val _intent: MutableSharedFlow<Intent> = MutableSharedFlow()
-    val intent: SharedFlow<Intent>
-        get() = _intent.asSharedFlow()
+    private val _viewIntent = MutableSharedFlow<I>()
 
-    private val _event = Channel<Event>(capacity = Channel.CONFLATED)
-    val event = _event.receiveAsFlow()
+    /** A flow of intents that have been sent to this ViewModel. Useful for logging or analytics. */
+    val viewIntent: SharedFlow<I> = _viewIntent.asSharedFlow()
 
-    val timeCapsule: TimeCapsule<State> = TimeTravelCapsule { storedState ->
-        _state.tryEmit(storedState)
+    private val _viewEffect = Channel<E>(capacity = Channel.BUFFERED)
+
+    /** A flow of one-time side effects (e.g., navigation, showing a toast). */
+    val viewEffect: Flow<E> = _viewEffect.receiveAsFlow()
+
+    /** Time capsule for debugging state changes. */
+    val timeCapsule: TimeCapsule<S> = TimeTravelCapsule { storedState ->
+        _viewState.update { storedState }
     }
 
     init {
-        timeCapsule.addState(initialState)
-    }
-
-    open suspend fun initialDataLoad() {}
-
-    fun sendEvent(event: Event) {
-        _event.trySend(event)
-    }
-
-    fun sendIntent(intent: Intent) {
-        val (newState, _) = reducer.reduce(_state.value, intent)
-
-        val success = _state.tryEmit(newState)
-
-        if (BuildConfig.DEBUG && success) {
-            timeCapsule.addState(newState)
+        if (BuildConfig.DEBUG) {
+            timeCapsule.addState(initialState)
         }
     }
 
-    fun sendEventForEffect(intent: Intent) {
-        val (newState, event) = reducer.reduce(_state.value, intent)
+    /** Entry point for user intents from the UI. */
+    fun onIntent(intent: I) {
+        logIntent(intent)
+        handleIntent(intent)
+    }
 
-        val success = _state.tryEmit(newState)
+    protected abstract fun handleIntent(intent: I)
 
-        if (BuildConfig.DEBUG && success) {
-            timeCapsule.addState(newState)
+    /**
+     * Pure function that takes the current state and an internal action and returns a new state.
+     */
+    protected abstract fun reduce(state: S, action: A): S
+
+    /** Updates the state by applying an [InternalAction]. The state update is atomic. */
+    protected fun handleAction(action: A) {
+        _viewState.update { currentState ->
+            val newState = reduce(currentState, action)
+            if (BuildConfig.DEBUG && newState != currentState) {
+                timeCapsule.addState(newState)
+            }
+            newState
         }
+    }
 
-        event?.let {
-            sendEvent(it)
+    /** Sends a one-time side effect to the UI. */
+    protected fun emitEffect(effect: E) {
+        viewModelScope.launch { _viewEffect.send(effect) }
+    }
+
+    /**
+     * Directly updates the state using a transformation function. Useful for simple state changes
+     * that don't require an [InternalAction].
+     */
+    protected fun updateState(transform: (S) -> S) {
+        _viewState.update { currentState ->
+            val newState = transform(currentState)
+            if (BuildConfig.DEBUG && newState != currentState) {
+                timeCapsule.addState(newState)
+            }
+            newState
         }
+    }
+
+    /** Logs an intent for debugging or analytics purposes. */
+    protected fun logIntent(intent: I) {
+        viewModelScope.launch { _viewIntent.emit(intent) }
     }
 }

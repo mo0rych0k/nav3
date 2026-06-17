@@ -66,7 +66,11 @@ class MainActivity : ComponentActivity() {
         modifier: Modifier = Modifier,
     ) {
         val backStack = rememberNavBackStack<Destination>(HomeDestination)
-        val state by mainViewModel.state.collectAsStateWithLifecycle()
+        val state by mainViewModel.viewState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(Unit) {
+            mainViewModel.onIntent(MainViewIntent.Init)
+        }
 
         val navigator = remember(backStack) {
             NavigatorImpl(

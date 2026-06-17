@@ -13,6 +13,7 @@ data class WorkManagerListViewState(
 ) : ViewState
 
 sealed interface WorkManagerListViewIntent : ViewIntent {
+    data object Init : WorkManagerListViewIntent
     data class TestClicked(val name: String) : WorkManagerListViewIntent
 }
 

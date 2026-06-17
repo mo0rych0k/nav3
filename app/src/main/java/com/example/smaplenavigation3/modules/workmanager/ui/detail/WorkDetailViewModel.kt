@@ -13,7 +13,7 @@ class WorkDetailViewModel @Inject constructor(
 ) : BaseViewModel<WorkDetailViewState, WorkDetailViewIntent, WorkDetailViewEffect, WorkDetailInternalAction>(
     initialState = WorkDetailViewState()
 ) {
-    override fun onIntent(intent: WorkDetailViewIntent) {
+    override fun handleIntent(intent: WorkDetailViewIntent) {
         when (intent) {
             is WorkDetailViewIntent.StartObservation -> {
                 handleAction(WorkDetailInternalAction.SetTestId(intent.id))

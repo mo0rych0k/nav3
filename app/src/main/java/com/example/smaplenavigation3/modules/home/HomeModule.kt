@@ -58,23 +58,30 @@ private fun HomeScreen(
     navigator: Navigator,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val events = rememberFlowWithLifecycle(viewModel.event)
+    val state by viewModel.viewState.collectAsStateWithLifecycle()
+    val effects = rememberFlowWithLifecycle(viewModel.viewEffect)
 
-    LaunchedEffect(events) {
-        events.collect { action ->
-            when (action) {
-                HomeReducer.HomeEvent.NavigateToProfile ->
+    LaunchedEffect(Unit) {
+        viewModel.onIntent(HomeViewIntent.Init)
+    }
+
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                HomeViewEffect.NavigateToProfile ->
                     navigator.goTo(ProfileDestination)
 
-                HomeReducer.HomeEvent.RequestAuthForProfile ->
+                HomeViewEffect.RequestAuthForProfile ->
                     navigator.goTo(ProfileDestination)
 
-                HomeReducer.HomeEvent.NavigateToSettings ->
+                HomeViewEffect.NavigateToSettings ->
                     navigator.goTo(SettingsDestination)
 
-                HomeReducer.HomeEvent.NavigateToAuth ->
+                HomeViewEffect.NavigateToAuth ->
                     navigator.goTo(AuthDestination(intended = null))
+
+                HomeViewEffect.NavigateToWorkManager ->
+                    navigator.goTo(com.example.smaplenavigation3.routing.WorkManagerDestination)
             }
         }
     }
@@ -82,15 +89,19 @@ private fun HomeScreen(
     val menuItems = listOf(
         HomeMenuItem(
             label = "Профіль",
-            onClick = { viewModel.sendEventForEffect(HomeReducer.HomeIntent.ProfileClicked) },
+            onClick = { viewModel.onIntent(HomeViewIntent.ProfileClicked) },
         ),
         HomeMenuItem(
             label = "Налаштування",
-            onClick = { viewModel.sendEventForEffect(HomeReducer.HomeIntent.SettingsClicked) },
+            onClick = { viewModel.onIntent(HomeViewIntent.SettingsClicked) },
         ),
         HomeMenuItem(
             label = "Авторизація",
-            onClick = { viewModel.sendEventForEffect(HomeReducer.HomeIntent.AuthScreenClicked) },
+            onClick = { viewModel.onIntent(HomeViewIntent.AuthScreenClicked) },
+        ),
+        HomeMenuItem(
+            label = "WorkManager",
+            onClick = { viewModel.onIntent(HomeViewIntent.WorkManagerClicked) },
         ),
     )
 

@@ -4,34 +4,52 @@ import androidx.lifecycle.viewModelScope
 import com.example.smaplenavigation3.core.BaseViewModel
 import com.example.smaplenavigation3.domain.usecase.LogoutUseCase
 import com.example.smaplenavigation3.domain.usecase.ObserveAuthStatusUseCase
-import com.example.smaplenavigation3.modules.profile.ProfileReducer.ProfileEvent
-import com.example.smaplenavigation3.modules.profile.ProfileReducer.ProfileIntent
-import com.example.smaplenavigation3.modules.profile.ProfileReducer.ProfileViewState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    profileReducer: ProfileReducer,
-    observeAuthStatusUseCase: ObserveAuthStatusUseCase,
+    private val observeAuthStatusUseCase: ObserveAuthStatusUseCase,
     private val logoutUseCase: LogoutUseCase,
-) : BaseViewModel<ProfileViewState, ProfileIntent, ProfileEvent>(
+) : BaseViewModel<ProfileViewState, ProfileViewIntent, ProfileViewEffect, ProfileInternalAction>(
     initialState = ProfileViewState(),
-    reducer = profileReducer,
 ) {
-    init {
-        viewModelScope.launch {
-            observeAuthStatusUseCase().collect { isLoggedIn ->
-                sendIntent(ProfileIntent.AuthStatusChanged(isLoggedIn))
+    private var isInitialized = false
+
+    override fun handleIntent(intent: ProfileViewIntent) {
+        when (intent) {
+            ProfileViewIntent.Init -> {
+                if (!isInitialized) {
+                    isInitialized = true
+                    viewModelScope.launch {
+                        observeAuthStatusUseCase().collect { isLoggedIn ->
+                            handleAction(ProfileInternalAction.AuthStatusChanged(isLoggedIn))
+                        }
+                    }
+                }
+            }
+            ProfileViewIntent.SignOutClicked -> {
+                viewModelScope.launch {
+                    logoutUseCase()
+                    handleAction(ProfileInternalAction.SignOutCompleted)
+                    emitEffect(ProfileViewEffect.NavigateBackAfterSignOut)
+                }
             }
         }
     }
 
-    fun signOut() {
-        viewModelScope.launch {
-            logoutUseCase()
-            sendEventForEffect(ProfileIntent.SignOutCompleted)
+    override fun reduce(state: ProfileViewState, action: ProfileInternalAction): ProfileViewState {
+        return when (action) {
+            is ProfileInternalAction.AuthStatusChanged -> state.copy(isLoggedIn = action.isLoggedIn)
+            ProfileInternalAction.SignOutCompleted -> state
         }
+    }
+
+    /**
+     * Helper function to sign out.
+     */
+    fun signOut() {
+        onIntent(ProfileViewIntent.SignOutClicked)
     }
 }

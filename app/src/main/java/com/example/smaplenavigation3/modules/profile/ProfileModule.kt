@@ -45,13 +45,17 @@ private fun ProfileScreen(
     navigator: Navigator,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val events = rememberFlowWithLifecycle(viewModel.event)
+    val state by viewModel.viewState.collectAsStateWithLifecycle()
+    val effects = rememberFlowWithLifecycle(viewModel.viewEffect)
 
-    LaunchedEffect(events) {
-        events.collect { event ->
-            when (event) {
-                ProfileReducer.ProfileEvent.NavigateBackAfterSignOut -> navigator.goBack()
+    LaunchedEffect(Unit) {
+        viewModel.onIntent(ProfileViewIntent.Init)
+    }
+
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                ProfileViewEffect.NavigateBackAfterSignOut -> navigator.goBack()
             }
         }
     }

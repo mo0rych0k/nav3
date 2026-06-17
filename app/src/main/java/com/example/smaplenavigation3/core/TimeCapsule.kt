@@ -1,12 +1,12 @@
 package com.example.smaplenavigation3.core
 
-interface TimeCapsule<State : Reducer.ViewState> {
+interface TimeCapsule<State : ViewState> {
     fun addState(state: State)
     fun selectState(position: Int)
     fun getStates(): List<State>
 }
 
-class TimeTravelCapsule<State : Reducer.ViewState>(
+class TimeTravelCapsule<State : ViewState>(
     private val onStateSelected: (State) -> Unit
 ) : TimeCapsule<State> {
 

@@ -72,12 +72,12 @@ fun AuthSignInScreen(
     modifier: Modifier = Modifier,
     viewModel: AuthViewModel = hiltViewModel(),
 ) {
-    val events = rememberFlowWithLifecycle(viewModel.event)
-
-    LaunchedEffect(events) {
-        events.collect { event ->
-            when (event) {
-                AuthReducer.AuthEvent.SignedIn -> onSignedIn()
+    val effects = rememberFlowWithLifecycle(viewModel.viewEffect)
+    
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                AuthViewEffect.SignedIn -> onSignedIn()
             }
         }
     }
@@ -222,12 +222,12 @@ fun AuthConfirmEmailScreen(
     modifier: Modifier = Modifier,
     viewModel: AuthViewModel = hiltViewModel(),
 ) {
-    val events = rememberFlowWithLifecycle(viewModel.event)
+    val effects = rememberFlowWithLifecycle(viewModel.viewEffect)
 
-    LaunchedEffect(events) {
-        events.collect { event ->
-            when (event) {
-                AuthReducer.AuthEvent.SignedIn -> onConfirmed()
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                AuthViewEffect.SignedIn -> onConfirmed()
             }
         }
     }

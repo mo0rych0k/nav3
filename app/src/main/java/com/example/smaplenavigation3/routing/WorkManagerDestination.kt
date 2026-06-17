@@ -5,4 +5,4 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 @Parcelize
-data object WorkManagerDestination : Destination
+data object WorkManagerDestination : Destination()
