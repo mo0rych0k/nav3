@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -23,13 +24,13 @@ import kotlinx.coroutines.launch
  * @param A The type of the [InternalAction].
  */
 abstract class BaseViewModel<S : ViewState, I : ViewIntent, E : ViewEffect, A : InternalAction>(
-        initialState: S
+    initialState: S
 ) : ViewModel() {
 
     private val _viewState = MutableStateFlow(initialState)
 
-    /** The current state of the UI. */
-    val viewState: StateFlow<S> = _viewState
+    /** The current state of the UI. This is read-only and always up-to-date. */
+    val viewState: StateFlow<S> = _viewState.asStateFlow()
 
     private val _viewIntent = MutableSharedFlow<I>()
 
@@ -50,7 +51,20 @@ abstract class BaseViewModel<S : ViewState, I : ViewIntent, E : ViewEffect, A : 
         if (BuildConfig.DEBUG) {
             timeCapsule.addState(initialState)
         }
+        viewModelScope.launch {
+            onPostStart()
+        }
     }
+
+    /**
+     * Called immediately after the ViewModel is initialized and UI state flow is ready.
+     * Can be overridden by subclasses to perform setup logic.
+     *
+     * Note: Because this is called asynchronously in the coroutine constructor/init block, 
+     * subclass properties initialized in their own constructors will be fully available 
+     * when this executes.
+     */
+    protected open fun onPostStart() {}
 
     /** Entry point for user intents from the UI. */
     fun onIntent(intent: I) {

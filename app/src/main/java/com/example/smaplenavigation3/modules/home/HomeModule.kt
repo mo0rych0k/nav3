@@ -26,6 +26,7 @@ import com.example.smaplenavigation3.routing.Navigator
 import com.example.smaplenavigation3.routing.ProfileDestination
 import com.example.smaplenavigation3.routing.SettingsDestination
 import com.example.smaplenavigation3.utils.rememberFlowWithLifecycle
+import com.example.smaplenavigation3.modules.analytics.AnalyticManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -89,19 +90,31 @@ private fun HomeScreen(
     val menuItems = listOf(
         HomeMenuItem(
             label = "Профіль",
-            onClick = { viewModel.onIntent(HomeViewIntent.ProfileClicked) },
+            onClick = {
+                AnalyticManager.trackEvent("home_profile_click")
+                viewModel.onIntent(HomeViewIntent.ProfileClicked)
+            },
         ),
         HomeMenuItem(
             label = "Налаштування",
-            onClick = { viewModel.onIntent(HomeViewIntent.SettingsClicked) },
+            onClick = {
+                AnalyticManager.trackEvent("home_settings_click")
+                viewModel.onIntent(HomeViewIntent.SettingsClicked)
+            },
         ),
         HomeMenuItem(
             label = "Авторизація",
-            onClick = { viewModel.onIntent(HomeViewIntent.AuthScreenClicked) },
+            onClick = {
+                AnalyticManager.trackEvent("home_auth_click")
+                viewModel.onIntent(HomeViewIntent.AuthScreenClicked)
+            },
         ),
         HomeMenuItem(
             label = "WorkManager",
-            onClick = { viewModel.onIntent(HomeViewIntent.WorkManagerClicked) },
+            onClick = {
+                AnalyticManager.trackEvent("home_workmanager_click")
+                viewModel.onIntent(HomeViewIntent.WorkManagerClicked)
+            },
         ),
     )
 

@@ -22,6 +22,7 @@ import com.example.smaplenavigation3.routing.EntryProviderInstaller
 import com.example.smaplenavigation3.routing.Navigator
 import com.example.smaplenavigation3.routing.ProfileDestination
 import com.example.smaplenavigation3.utils.rememberFlowWithLifecycle
+import com.example.smaplenavigation3.modules.analytics.AnalyticManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -81,6 +82,7 @@ private fun ProfileScreen(
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("profile_back_click")
                 navigator.goBack()
             },
         ) {
@@ -89,6 +91,7 @@ private fun ProfileScreen(
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("profile_sign_out_click")
                 viewModel.signOut()
             },
         ) {

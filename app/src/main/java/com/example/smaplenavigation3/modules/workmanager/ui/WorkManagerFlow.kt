@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.serialization.NavKeySerializer
 import androidx.navigation3.ui.NavDisplay
 import com.example.smaplenavigation3.modules.workmanager.ui.list.WorkManagerListScreen
 import com.example.smaplenavigation3.modules.workmanager.ui.detail.WorkDetailScreen
+import com.example.smaplenavigation3.modules.workmanager.ui.simulation.DynamicSimulationScreen
 
 @Composable
 fun WorkManagerFlow(
@@ -27,12 +28,19 @@ fun WorkManagerFlow(
         entryProvider = entryProvider {
             entry<WorkManagerFlowKey.List> {
                 WorkManagerListScreen(
-                    onTestClicked = { id -> backStack.add(WorkManagerFlowKey.Detail(id)) }
+                    onTestClicked = { id -> backStack.add(WorkManagerFlowKey.Detail(id)) },
+                    onDynamicSimulationClicked = { backStack.add(WorkManagerFlowKey.DynamicSimulation) }
                 )
             }
 
             entry<WorkManagerFlowKey.Detail> { key ->
                 WorkDetailScreen(testId = key.id)
+            }
+
+            entry<WorkManagerFlowKey.DynamicSimulation> {
+                DynamicSimulationScreen(
+                    onBack = { backStack.removeLastOrNull() }
+                )
             }
         }
     )

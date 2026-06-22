@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.example.smaplenavigation3.utils.rememberFlowWithLifecycle
+import com.example.smaplenavigation3.modules.analytics.AnalyticManager
 
 @Composable
 fun AuthChoiceScreen(
@@ -52,13 +53,19 @@ fun AuthChoiceScreen(
         )
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed(block = onSignInClicked),
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("auth_choice_sign_in_click")
+                onSignInClicked()
+            },
         ) {
             Text("Увійти")
         }
         OutlinedButton(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed(block = onRegisterClicked),
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("auth_choice_register_click")
+                onRegisterClicked()
+            },
         ) {
             Text("Зареєструватись")
         }
@@ -116,13 +123,19 @@ fun AuthSignInScreen(
         )
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed { viewModel.signIn() },
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("auth_sign_in_submit_click")
+                viewModel.signIn()
+            },
         ) {
             Text("OK")
         }
         TextButton(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed(block = onForgotPasswordClicked),
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("auth_forgot_password_click")
+                onForgotPasswordClicked()
+            },
         ) {
             Text("Забули пароль?")
         }
@@ -163,7 +176,10 @@ fun AuthForgotPasswordScreen(
         )
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed(block = onSubmitted),
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("auth_forgot_password_submit_click")
+                onSubmitted()
+            },
         ) {
             Text("OK")
         }
@@ -209,7 +225,10 @@ fun AuthRegisterScreen(
         )
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed(block = onRegistered),
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("auth_register_submit_click")
+                onRegistered()
+            },
         ) {
             Text("OK")
         }
@@ -251,7 +270,10 @@ fun AuthConfirmEmailScreen(
         )
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed { viewModel.signIn() },
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("auth_confirm_email_submit_click")
+                viewModel.signIn()
+            },
         ) {
             Text("OK")
         }

@@ -10,4 +10,7 @@ sealed interface WorkManagerFlowKey : NavKey {
 
     @Serializable
     data class Detail(val id: String) : WorkManagerFlowKey
+
+    @Serializable
+    data object DynamicSimulation : WorkManagerFlowKey
 }

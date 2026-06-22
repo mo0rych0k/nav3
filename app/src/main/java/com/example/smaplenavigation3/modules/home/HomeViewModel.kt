@@ -3,7 +3,10 @@ package com.example.smaplenavigation3.modules.home
 import androidx.lifecycle.viewModelScope
 import com.example.smaplenavigation3.core.BaseViewModel
 import com.example.smaplenavigation3.domain.usecase.ObserveAuthStatusUseCase
+import com.example.smaplenavigation3.modules.analytics.AnalyticManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -14,6 +17,17 @@ class HomeViewModel @Inject constructor(
     initialState = HomeViewState(),
 ) {
     private var isInitialized = false
+
+    override fun onPostStart() {
+        super.onPostStart()
+
+        viewIntent
+            .onEach {
+                AnalyticManager.trackEvent(it::class.simpleName.orEmpty())
+            }
+            .launchIn(viewModelScope)
+
+    }
 
     override fun handleIntent(intent: HomeViewIntent) {
         when (intent) {

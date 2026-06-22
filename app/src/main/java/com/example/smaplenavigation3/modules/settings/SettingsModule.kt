@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import com.example.smaplenavigation3.routing.EntryProviderInstaller
 import com.example.smaplenavigation3.routing.Navigator
 import com.example.smaplenavigation3.routing.SettingsDestination
+import com.example.smaplenavigation3.modules.analytics.AnalyticManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -53,7 +54,10 @@ private fun SettingsScreen(onBack: () -> Unit) {
         )
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = dropUnlessResumed(block = onBack),
+            onClick = dropUnlessResumed {
+                AnalyticManager.trackEvent("settings_back_click")
+                onBack()
+            },
         ) {
             Text("Назад")
         }
